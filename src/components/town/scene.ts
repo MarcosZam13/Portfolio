@@ -107,6 +107,18 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
     return add(scene, g, mat(c), [0, top - h, 0], cast);
   };
 
+  /** Tapa con bisagra atrás: lo que se le agregue se levanta al abrir el edificio */
+  const lids = new Map<string, THREE.Group>();
+  const lid = (id: string, p: THREE.Object3D, y: number, back: number) => {
+    const hinge = dynamic(new THREE.Group()), inner = new THREE.Group();
+    hinge.position.set(0, y, -back);
+    inner.position.set(0, -y, back);
+    hinge.add(inner);
+    p.add(hinge);
+    lids.set(id, hinge);
+    return inner;
+  };
+
   // ---------- terreno y calles ----------
   slab(roundRect(36, 27, 4), 0.45, C.grass, 0);
   slab(roundRect(35.5, 26.5, 3.8), 0.35, "#a06a45", -0.35);
@@ -145,15 +157,16 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
     for (const x of [-2.1, -0.7, 0.7, 2.1]) box(g, [0.16, 1.5, 0.16], C.red, [x, 0.35, 1.6]);
     for (const x of [-1.4, 1.4]) win(g, x, 0.75, 1.51, 0.8, 0.75);
     box(g, [0.9, 1.15, 0.08], C.wood, [0, 0.35, 1.52]);
-    hip(g, 5.6, 0.75, 4.4, C.navy, [0, 1.85, 0], 0.5);
-    box(g, [2.2, 0.55, 1.6], C.wall, [0, 2.55, 0]);
-    hip(g, 3.4, 0.9, 2.7, C.navy, [0, 3.05, 0], 0.2);
+    const top = lid("dojo", g, 1.85, 2.2);
+    hip(top, 5.6, 0.75, 4.4, C.navy, [0, 1.85, 0], 0.5);
+    box(top, [2.2, 0.55, 1.6], C.wall, [0, 2.55, 0]);
+    hip(top, 3.4, 0.9, 2.7, C.navy, [0, 3.05, 0], 0.2);
     for (const x of [-1.85, 1.85]) {
       add(g, new THREE.SphereGeometry(0.2, 14, 10).scale(1, 1.2, 1), lantern, [x, 1.45, 2.05]);
       box(g, [0.14, 0.06, 0.14], C.navy, [x, 1.66, 2.05]);
     }
-    cyl(g, 0.02, 0.14, 0.5, C.ochre, [0, 3.9, 0], 8);
-    for (const x of [-2.7, 2.7]) for (const z of [-2.1, 2.1]) box(g, [0.3, 0.12, 0.3], C.ochre, [x, 1.8, z]);
+    cyl(top, 0.02, 0.14, 0.5, C.ochre, [0, 3.9, 0], 8);
+    for (const x of [-2.7, 2.7]) for (const z of [-2.1, 2.1]) box(top, [0.3, 0.12, 0.3], C.ochre, [x, 1.8, z]);
     for (let i = 0; i < 3; i++) box(g, [1.5, 0.12 * (3 - i), 0.24], "#c9c4b8", [0, 0, 1.98 + i * 0.24]);
     // torii en la entrada
     for (const x of [-0.8, 0.8]) cyl(g, 0.09, 0.11, 1.5, C.red, [x, 0, 2.9], 8);
@@ -191,7 +204,8 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
   {
     const g = group(-4, 0);
     box(g, [3.8, 1.5, 2.8], C.teal, [0, 0, 0]);
-    box(g, [4.1, 0.55, 3.1], C.wall, [0, 1.5, 0]);
+    const top = lid("market", g, 1.5, 1.5);
+    box(top, [4.1, 0.55, 3.1], C.wall, [0, 1.5, 0]);
     win(g, -0.9, 0.4, 1.41, 1.5, 0.75);
     box(g, [0.8, 1.15, 0.08], C.navy, [0.9, 0, 1.41]);
     for (let i = 0; i < 7; i++) {
@@ -202,7 +216,7 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
     const l = new THREE.Group();
     l.position.set(0, 2.05, 0);
     l.rotation.y = 0.35;
-    g.add(l);
+    top.add(l);
     box(l, [1.5, 1.9, 0.14], "#ffffff", [0, 0, 0]);
     for (let i = 0; i < 4; i++) {
       box(l, [0.18, 0.18, 0.05], i < 2 ? C.red : C.grey, [-0.5, 1.45 - i * 0.38, 0.08], false);
@@ -219,7 +233,8 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
     const g = group(4, -0.3);
     box(g, [4.6, 1.5, 2.2], C.wall, [0, 0, -0.4]);
     box(g, [4.6, 0.35, 2.24], C.navy, [0, 0, -0.4]);
-    gable(g, 4.9, 0.85, 2.8, C.red, [0, 1.5, -0.4]);
+    const top = lid("school", g, 1.5, 1.8);
+    gable(top, 4.9, 0.85, 2.8, C.red, [0, 1.5, -0.4]);
     for (const x of [-1.75, -1, 1, 1.75]) win(g, x, 0.65, 0.71, 0.5, 0.55);
     box(g, [1.3, 2.3, 1], C.wall, [0, 0, 0.5]);
     hip(g, 1.6, 0.8, 1.3, C.red, [0, 2.3, 0.5], 0.05);
@@ -259,7 +274,7 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
     leds.push(glass);
     box(g, [3.2, 0.25, 2.2], C.grey, [0, 0, 0]);
     box(g, [3, 1.2, 2], glass, [0, 0.25, 0], false);
-    gable(g, 3, 0.8, 2, C.glass, [0, 1.45, 0], false).material = glass;
+    gable(lid("vitrea", g, 1.45, 1), 3, 0.8, 2, C.glass, [0, 1.45, 0], false).material = glass;
     for (const x of [-1.5, -0.5, 0.5, 1.5]) for (const z of [-1, 1]) box(g, [0.07, 1.2, 0.07], C.wall, [x, 0.25, z]);
     for (const x of [-1, 0, 1]) cyl(g, 0.02, 0.36, 0.9, C.pi, [x, 0.3, 0], 7);
   }
@@ -273,8 +288,9 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
     cyl(g, 1.25, 1.35, 0.25, C.wood, [0, 0, 0]);
     const wall = new THREE.LatheGeometry([[0, 0], [1, 0], [1.08, 0.12], [1.08, 1.75], [0.98, 2], [0.78, 2.12], [0.78, 2.35]].map(([x, y]) => new THREE.Vector2(x, y)), 36);
     add(g, wall, jar, [0, 0.25, 0], false);
-    cyl(g, 0.88, 0.88, 0.3, C.ochre, [0, 2.55, 0], 16);
-    cyl(g, 0.94, 0.94, 0.07, shade(C.ochre, 0.85), [0, 2.55, 0], 16);
+    const top = lid("firefly", g, 2.55, 0.9);
+    cyl(top, 0.88, 0.88, 0.3, C.ochre, [0, 2.55, 0], 16);
+    cyl(top, 0.94, 0.94, 0.07, shade(C.ochre, 0.85), [0, 2.55, 0], 16);
     cyl(g, 0.95, 0.95, 0.12, C.grassDark, [0, 0.27, 0], 16);
     for (const [x, z, h] of [[-0.35, 0.1, 0.9], [0.3, -0.25, 1.2], [0.2, 0.4, 0.6]]) {
       cyl(g, 0.025, 0.035, h, C.pi, [x, 0.38, z], 5);
@@ -330,7 +346,7 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
     const g = group(x, z, k === "a" ? -0.3 : 0);
     const color = { a: C.ochre, b: C.wall, c: C.teal }[k];
     box(g, [2.1, 1.15, 1.8], color, [0, 0, 0]);
-    gable(g, 2.4, 0.8, 2.2, k === "b" ? C.navy : C.red, [0, 1.15, 0]);
+    gable(k === "a" ? lid("network", g, 1.15, 1.1) : g, 2.4, 0.8, 2.2, k === "b" ? C.navy : C.red, [0, 1.15, 0]);
     win(g, -0.5, 0.4, 0.91, 0.6, 0.45, houseWindows[k]);
     win(g, 0.55, 0.4, 0.91, 0.5, 0.45, houseWindows[k]);
     cyl(g, 0.05, 0.05, 2.9, C.wood, [0, 0, -1.2], 6);
@@ -541,8 +557,8 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
       const last = i > stops.length;
       return {
         at: new THREE.Vector3(...((portrait ? [0, 0, 0] : [0, 0, 0]) as V3)),
-        from: new THREE.Vector3(last ? -24 : 25, last ? 30 : 27, 37).multiplyScalar(portrait ? 1.95 : 1.3 * Math.max(1, 1.5 / (W / H))),
-        ox: portrait ? 0 : last ? 0.17 : 0.2, oy: portrait ? -0.13 : -0.06,
+        from: new THREE.Vector3(last ? -24 : 25, last ? 30 : 27, 37).multiplyScalar(portrait ? 2.1 : 1.3 * Math.max(1, 1.5 / (W / H))),
+        ox: portrait ? 0 : last ? 0.17 : 0.2, oy: portrait ? (last ? -0.13 : -0.2) : -0.06,
       };
     }
     const s = stops[i - 1];
@@ -571,6 +587,68 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
       return { id: s.id, x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H, visible: shown < 0.35 || shown > stops.length + 0.65 };
     });
 
+  // ---------- pantalla que sale del edificio abierto ----------
+  const screen = dynamic(new THREE.Group());
+  const over = { transparent: true, depthTest: false, depthWrite: false };
+  const picture = new THREE.MeshBasicMaterial({ color: "#ffffff", ...over });
+  {
+    const frame = new THREE.Mesh(new RoundedBoxGeometry(6.02, 3.87, 0.12, 3, 0.06), new THREE.MeshBasicMaterial({ color: "#14204a", ...over }));
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(5.76, 3.6), picture);
+    frame.position.z = -0.08;
+    frame.renderOrder = 10;
+    face.renderOrder = 11;
+    screen.add(frame, face);
+    screen.visible = false;
+    scene.add(screen);
+  }
+  const loader = new THREE.TextureLoader();
+  const pictures = new Map<string, THREE.Texture>();
+  let opened: string | null = null, showing: string | null = null, rise = 0, wanted = "";
+  const amounts = new Map<string, number>();
+  /** Abre un edificio y muestra una captura; con null se cierra */
+  const open = (id: string | null, src?: string) => {
+    opened = id;
+    if (!id || !src) return;
+    wanted = src;
+    const show = (t: THREE.Texture) => { if (wanted === src) { picture.map = t; picture.needsUpdate = true; } };
+    const cached = pictures.get(src);
+    if (cached) return show(cached);
+    picture.map = null;
+    loader.load(src, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      pictures.set(src, t);
+      show(t);
+    });
+  };
+  const aim = new THREE.Vector3();
+  const stepOpen = (dt: number) => {
+    const k = opts.reduced ? 1 : 1 - Math.exp(-dt * 6);
+    for (const [id, hinge] of lids) {
+      const a = (amounts.get(id) ?? 0) + ((id === opened ? 1 : 0) - (amounts.get(id) ?? 0)) * k;
+      amounts.set(id, a);
+      hinge.rotation.x = -a * 1.35;
+    }
+    // si se cambia de edificio, la pantalla baja primero y sube en el otro
+    if (showing !== opened && rise < 0.02) showing = opened;
+    rise += ((opened && showing === opened ? 1 : 0) - rise) * k;
+    const s = stops.find((x) => x.id === showing);
+    screen.visible = !!s && rise > 0.02;
+    if (!s) return;
+    // El destino se calcula en píxeles para no tapar ni el menú ni la tarjeta; el origen es el edificio
+    const small = W <= 800 || W / H <= 0.9;
+    const px = small ? Math.min(W - 24, (H * 0.27) * 1.6) : Math.min(W * 0.46, (H - 260) * 1.6);
+    const cx = small ? W / 2 : (W + 460) / 2, cy = small ? 74 + px / 3.1 : Math.max(96 + px / 3.1, H * 0.42);
+    camera.updateMatrixWorld();
+    v.set((cx / W) * 2 - 1, 1 - (cy / H) * 2, 0.5).unproject(camera).sub(camera.position).normalize();
+    const depth = pos.length() * 0.8;
+    v.multiplyScalar(depth / v.dot(camera.getWorldDirection(aim))).add(camera.position);
+    screen.position.set(s.at[0], s.at[1], s.at[2]).lerp(v, rise);
+    const perPixel = (2 * depth * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / H;
+    screen.scale.setScalar(Math.max(0.001, (rise * px * perPixel) / 6.02));
+    screen.quaternion.copy(camera.quaternion);
+  };
+
   let time = 0;
   const tick = (dt: number) => {
     time += dt;
@@ -590,7 +668,7 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
       c.g.rotation.y = -Math.atan2(g.z, g.x);
     }
     bugs.forEach((b, i) => b.position.set(9.4 + Math.sin(t * 0.7 + i * 2.1) * 0.65, 1.35 + Math.sin(t * 0.9 + i * 1.3) * 0.65, 9.4 + Math.cos(t * 0.6 + i * 2.7) * 0.6));
-    decorate(t, night);
+    decorate(t, night, shown < 0.4 || shown > stops.length + 0.6);
     craneArm.rotation.y = Math.sin(t * 0.25) * 0.7;
     leds[1].emissiveIntensity = Math.sin(t * 9) * Math.sin(t * 3.1) > 0 || opts.reduced ? 1.2 : 0.1;
     leds[2].emissiveIntensity = 0.05 + night * 0.6;
@@ -605,6 +683,7 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
       fp.setXYZ(i, -8.5 + Math.sin(i * 12.9 + t * 0.3) * 5, 1 + Math.sin(i * 4.1 + t * 0.7) * 0.7, 9 + Math.cos(i * 7.7 + t * 0.24) * 2.6);
     fp.needsUpdate = true;
     placeCamera();
+    stepOpen(dt);
     renderer.render(scene, camera);
     opts.onFrame?.(labels());
   };
@@ -628,7 +707,7 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
     camera.updateProjectionMatrix();
   };
   return {
-    start, stop, resize,
+    start, stop, resize, open,
     setProgress: (p: number) => { progress = p; },
     setPointer: (x: number, y: number) => { mouse.x = opts.reduced ? 0 : x; mouse.y = opts.reduced ? 0 : y; },
     setNight: (n: boolean, now = false) => { nightTarget = n ? 1 : 0; if (now) night = nightTarget; },
@@ -641,6 +720,7 @@ export function createTown(canvas: HTMLCanvasElement, opts: TownOptions) {
         m.geometry?.dispose();
         for (const x of [m.material].flat()) x?.dispose();
       });
+      for (const t of pictures.values()) t.dispose();
       renderer.dispose();
     },
   };

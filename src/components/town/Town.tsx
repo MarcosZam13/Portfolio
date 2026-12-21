@@ -1,9 +1,11 @@
 // Town.tsx — Portada-recorrido: el texto vive en HTML y el pueblo (three.js) va detrás
 "use client";
+/* eslint-disable @next/next/no-img-element -- capturas ya optimizadas en WebP; también se usan fuera de Next */
 
 import { useEffect, useRef, useState } from "react";
 import type { NodeId, createTown } from "./scene";
 import { stops } from "./stops";
+import Summary from "./Summary";
 import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "./town.css";
 
@@ -21,6 +23,9 @@ export default function Town(): React.ReactElement {
   const signs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const town = useRef<TownApi | null>(null);
   const [night, setNight] = useState(false);
+  /** Edificio abierto y qué captura muestra */
+  const [shown, setShown] = useState<{ id: string; i: number } | null>(null);
+  const zoom = useRef<HTMLDialogElement>(null);
   const [flat, setFlat] = useState(false);
   const [off, setOff] = useState<Record<NodeId, boolean>>({ b: false, c: false });
 
@@ -50,6 +55,7 @@ export default function Town(): React.ReactElement {
       setNight(n);
       api.setNight(n, true);
       const sections = [...root.current.querySelectorAll<HTMLElement>("[data-stop]")];
+      let current = -1;
       const onScroll = () => {
         const mid = scrollY + innerHeight / 2;
         const c = sections.map((s) => s.offsetTop + s.offsetHeight / 2);
@@ -58,13 +64,17 @@ export default function Town(): React.ReactElement {
         // meseta en cada parada: la cámara se queda quieta mientras se lee
         const i = Math.floor(p), f = Math.min(1, Math.max(0, (p - i - 0.25) / 0.5));
         const v = Math.min(c.length - 1, i + f);
+        // al irse de la parada el edificio se cierra solo
+        if (Math.round(v) !== current) { current = Math.round(v); setShown(null); api.open(null); }
+        // con la versión corta en pantalla completa no tiene sentido seguir dibujando
+        const last = sections[sections.length - 1];
+        if (last.offsetTop + last.offsetHeight < scrollY || document.hidden) api.stop(); else api.start();
         api.setProgress(reduced ? Math.round(v) : v);
       };
       const onResize = () => { api.resize(innerWidth, canvas.current!.clientHeight); onScroll(); };
       const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") api.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); };
-      const onVis = () => (document.hidden ? api.stop() : api.start());
+      const onVis = () => onScroll();
       onResize();
-      api.start();
       addEventListener("scroll", onScroll, { passive: true });
       addEventListener("resize", onResize);
       addEventListener("pointermove", onMove);
@@ -84,6 +94,14 @@ export default function Town(): React.ReactElement {
 
   const toggleNight = () => { const n = !night; setNight(n); town.current?.setNight(n); };
   const toggleNode = (k: NodeId) => { const v = !off[k]; setOff({ ...off, [k]: v }); town.current?.setNode(k, v); };
+  const show = (id: string, i: number | null) => {
+    const list = stops.find((s) => s.id === id)?.shots ?? [];
+    if (i === null || !list.length) { setShown(null); town.current?.open(null); return; }
+    const n = (i + list.length) % list.length;
+    setShown({ id, i: n });
+    town.current?.open(id, list[n].src);
+  };
+  const shot = shown && stops.find((s) => s.id === shown.id)?.shots?.[shown.i];
   const status = off.b && off.c ? "Both workers are down. Jobs wait in the queue; none are lost."
     : off.b || off.c ? `House ${off.b ? "B" : "C"} is down. Its jobs go to house ${off.b ? "C" : "B"}.`
     : "All houses up. Jobs are split between B and C.";
@@ -96,6 +114,7 @@ export default function Town(): React.ReactElement {
         <a href="#top" className="town-mark">Marcos Zamora</a>
         <nav>
           <a href="#work">Work</a>
+          <a href="#summary">Skills</a>
           <a href="/cv">CV</a>
           <a href="#contact">Contact</a>
         </nav>
@@ -113,11 +132,15 @@ export default function Town(): React.ReactElement {
           <div>
             <h1>Marcos Zamora</h1>
             <p>Full-stack developer in Costa Rica. Every building here is something I built or helped build.</p>
-            <a href="#dojo" className="town-go" id="work">Take the tour</a>
+            <p className="town-stack">TypeScript, React, Next.js, PostgreSQL, Python, Docker</p>
+            <p className="town-actions">
+              <a href="#dojo" className="town-go" id="work">Take the tour</a>
+              <a href="#summary">In a hurry? The short version</a>
+            </p>
           </div>
         </section>
         {stops.map((s) => (
-          <section key={s.id} id={s.id} data-stop className="town-stop">
+          <section key={s.id} id={s.id} data-stop className="town-stop" data-open={shown?.id === s.id}>
             <article>
               <p className="town-kicker">{s.kicker}</p>
               <h2>{s.title}</h2>
@@ -134,19 +157,41 @@ export default function Town(): React.ReactElement {
                   <p role="status">{status} <small>Simulation of the real balancer.</small></p>
                 </div>
               )}
+              {s.shots && (
+                <div className="town-open">
+                  {shown?.id === s.id && shot ? (
+                    <>
+                      <p role="status">{shot.caption}</p>
+                      {flat && <img src={shot.src} alt={shot.caption} />}
+                      <div>
+                        {s.shots.length > 1 && <button type="button" onClick={() => show(s.id, shown.i + 1)}>Next picture</button>}
+                        <button type="button" onClick={() => zoom.current?.showModal()}>Enlarge</button>
+                        <button type="button" onClick={() => show(s.id, null)}>Close</button>
+                      </div>
+                    </>
+                  ) : (
+                    <button type="button" className="town-enter" onClick={() => show(s.id, 0)}>Look inside</button>
+                  )}
+                </div>
+              )}
               <ul>{s.facts.map((f) => <li key={f}>{f}</li>)}</ul>
               {s.links.length > 0 && <p className="town-links">{s.links.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}</p>}
             </article>
           </section>
         ))}
-        <section id="contact" data-stop className="town-hero town-end">
+        <section id="end" data-stop className="town-hero town-end">
           <div>
             <h2>There is room for your building.</h2>
             <p>The lot with the crane is what I am working on now. I am open to new work.</p>
-            <a href="https://www.linkedin.com/in/marcos-zamora-s%C3%A1nchez-01b374272" className="town-go">Talk to me</a>
+            <a href="#summary" className="town-go">See what I can do</a>
           </div>
         </section>
+        <Summary />
       </main>
+      <dialog ref={zoom} className="town-zoom" aria-label={shot ? shot.caption : "Picture"} onClick={() => zoom.current?.close()}>
+        {shot && <img src={shot.src} alt={shot.caption} />}
+        <button type="button">Close</button>
+      </dialog>
     </div>
   );
 }

@@ -276,7 +276,7 @@ export function addDecor(kit: Kit) {
     return { g, wings, o: i * 0.9, r: 21 + (i % 3) * 2.4 };
   });
 
-  return (t: number, night: number) => {
+  return (t: number, night: number, wide: boolean) => {
     uniforms.uTime.value = t;
     uniforms.uNight.value = night;
     bulb.emissiveIntensity = night * 1.4;
@@ -294,6 +294,7 @@ export function addDecor(kit: Kit) {
       p.legs[1].rotation.z = -swing * 0.6;
     }
     for (const b of birds) {
+      b.g.visible = wide; // de cerca se verían como triángulos gigantes
       const a = b.o + t * 0.1, flap = Math.sin(t * 5 + b.o * 7) * 0.4;
       b.g.position.set(Math.cos(a) * (b.r + 4), 3.4 + Math.sin(t * 0.4 + b.o) * 0.5, Math.sin(a) * b.r);
       b.g.rotation.y = -a;
