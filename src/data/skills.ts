@@ -16,7 +16,7 @@ export const skills: SkillCategory[] = [
   },
   {
     label: "Backend",
-    items: ["Node.js", "Supabase", "Edge Functions", "RLS", "Supabase Auth", "Supabase Realtime", "REST APIs"],
+    items: ["Node.js", "Supabase", "Edge Functions", "RLS", "Supabase Auth", "Supabase Realtime", "REST APIs", "FastAPI", "Celery", "Redis"],
   },
   {
     label: "Data & State",
@@ -32,14 +32,18 @@ export const skills: SkillCategory[] = [
   },
   {
     label: "Tools & Platforms",
-    items: ["Git", "GitHub", "Vercel", "Cloudflare", "Netlify", "Render", "Google Maps API", "Linux (CachyOS)"],
+    items: ["Git", "GitHub", "Vercel", "Cloudflare", "Netlify", "Render", "Google Maps API", "Linux (Arch, Debian)"],
+  },
+  {
+    label: "DevOps",
+    items: ["Docker", "GitHub Actions", "Ansible", "systemd", "Tailscale"],
   },
   {
     label: "Testing & Process",
-    items: ["Vitest", "Testing Library", "Playwright", "Scrum", "Jira", "Gitflow"],
+    items: ["Vitest", "Testing Library", "Playwright", "PHPUnit", "JMeter", "k6", "SonarQube", "Scrum", "Jira", "Gitflow"],
   },
   {
     label: "Currently Learning",
-    items: ["CI/CD", "Docker", "Ansible", "Observability", "DB optimization"],
+    items: ["Terraform", "Observability", "DB optimization"],
   },
 ];

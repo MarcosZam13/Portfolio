@@ -65,7 +65,7 @@ export const skills: SkillGroup[] = [
   },
   {
     label: "Backend",
-    items: ["Node.js", "Supabase (Edge Functions, RLS, Auth, Realtime)", "REST APIs"],
+    items: ["Node.js", "Supabase (Edge Functions, RLS, Auth, Realtime)", "REST APIs", "FastAPI", "Redis"],
   },
   {
     label: "Data / State",
@@ -81,11 +81,11 @@ export const skills: SkillGroup[] = [
   },
   {
     label: "Tools & Platforms",
-    items: ["Git", "GitHub", "Vercel", "Cloudflare", "Netlify", "Render", "Google Maps API", "Linux (CachyOS)"],
+    items: ["Git", "GitHub Actions", "Docker", "Ansible", "Linux", "Vercel", "Cloudflare", "Netlify"],
   },
   {
     label: "Testing & Process",
-    items: ["Vitest", "Testing Library", "Playwright", "Scrum", "Jira", "Gitflow"],
+    items: ["Vitest", "Testing Library", "Playwright", "JMeter", "k6", "Scrum", "Jira", "Gitflow"],
   },
 ];
 
@@ -122,12 +122,12 @@ export const experience: Role[] = [
     organization: "Tacha — Web Development course",
     position: "Full-Stack Developer, Scrum team of 6",
     location: "Tecnológico de Costa Rica",
-    period: { start: "2026-08", display: "Aug 2026 – Present" },
+    period: { start: "2026-08", end: "2026-11", display: "Aug – Nov 2026" },
     stack: ["Next.js", "React", "Supabase", "Vitest", "Playwright", "Jira"],
     url: "https://github.com/MarcosZam13/tacha",
     highlights: [
       "Collaborative shopping-list app run as real Scrum: Jira sprints, gitflow, one ticket per PR, peer QA before every merge.",
-      "Built the list features, set up Vitest + Playwright and CI on PRs, and ran system QA on each sprint deliverable.",
+      "Authored 43 of 132 merged PRs: list features, Vitest + Playwright setup, CI on PRs and system QA on sprint deliverables.",
     ],
   },
   {

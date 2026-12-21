@@ -41,6 +41,19 @@ export const talks: Talk[] = [
     ],
   },
   {
+    id: "ai-school-workshop",
+    tag: "Teaching · Community",
+    title: "AI Workshop for Seventh Graders",
+    venue: "Costa Rican high school",
+    period: "November 2026",
+    description:
+      "Interactive session on how AI works and when not to trust it, played live from the students' phones: spot the AI-generated video, catch the chatbot's false facts and talk a guarded bot into revealing its secret. Organized by a team of six; I built the platform and the bot.",
+    tags: ["JavaScript", "Supabase Realtime", "Claude API", "Teaching"],
+    links: [
+      { label: "Workshop app", href: "https://taller-ia-cr.vercel.app" },
+    ],
+  },
+  {
     id: "ta-algorithms",
     tag: "Teaching · Academic",
     title: "Teaching Assistant — Algorithm Analysis",

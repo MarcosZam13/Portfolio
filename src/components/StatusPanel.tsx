@@ -11,8 +11,8 @@ interface StatusEntry {
 
 const STATUS_ENTRIES: StatusEntry[] = [
   { label: "DojoBase SaaS",   value: "ACTIVE",   dotColor: "green" },
-  { label: "Tacha · Scrum",   value: "SPRINT 3", dotColor: "green" },
-  { label: "DevOpsLab",       value: "PLANNING", dotColor: "orange" },
+  { label: "Tacha · Scrum",   value: "SHIPPED",  dotColor: "green" },
+  { label: "DevOpsLab",       value: "RUNNING",  dotColor: "green" },
   { label: "TEC · CS Degree", value: "IN PROG",  dotColor: "orange" },
   { label: "Open to work",    value: "TRUE",     dotColor: "green" },
 ];

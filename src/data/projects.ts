@@ -36,16 +36,16 @@ export const projects: Project[] = [
   },
   {
     id: "tacha",
-    badge: "Team Project · Scrum",
+    badge: "Team Project · Completed",
     title: "Tacha",
     description:
-      "Collaborative shopping-list web app built by a team of six in the Web Development course. Households share lists, recipes and a product catalog. Run as a real Scrum team: Jira sprints, strict gitflow with one ticket per PR, peer QA before merge and a deliverable branch per sprint.",
+      "Collaborative shopping-list web app built by a team of six in the Web Development course. Households share lists, recipes, a weekly meal planner and a product catalog. Run as a real Scrum team: Jira sprints, one ticket per PR, peer QA before merge and a deliverable branch per sprint.",
     stack: ["Next.js 16", "React 19", "TypeScript", "Supabase", "Tailwind CSS", "Vitest", "Playwright", "Jira"],
     highlights: [
+      "Four sprint deliverables completed; I authored 43 of the team's 132 merged PRs",
       "Built the list features: search and add products, quantities, detail and delete",
       "Set up the test stack (Vitest + Testing Library, Playwright E2E) and lint + CI on every PR",
       "Audited the shared Supabase database: RLS gaps, grants, functions without fixed search_path",
-      "Ran system QA on each sprint deliverable with real login and route guards",
     ],
     links: [
       { label: "GitHub", href: "https://github.com/MarcosZam13/tacha" },
@@ -54,19 +54,72 @@ export const projects: Project[] = [
   },
   {
     id: "devopslab",
-    badge: "DevOps · In Planning",
+    badge: "DevOps · Running",
     title: "DevOpsLab",
     description:
-      "Self-hosted DevOps platform on a Raspberry Pi 4, reproducible from a single repo. The Pi is the workshop, not the datacenter: it runs pipelines, scans, monitoring and the non-production environments, while client production stays in the cloud. Architecture and decisions documented as ADRs before writing any code.",
-    stack: ["Docker", "Ansible", "GitHub Actions", "Prometheus", "Grafana", "Tailscale", "Caddy", "SOPS"],
+      "Self-hosted DevOps workshop on a Raspberry Pi 4, configured from a single repo. It runs CI jobs, monitoring and development environments, while client production stays in the cloud. Decisions are documented as ADRs.",
+    stack: ["Docker", "Ansible", "GitHub Actions", "Uptime Kuma", "Tailscale", "systemd", "Bash"],
     highlights: [
-      "Infrastructure as code: if the Pi dies, it is rebuilt from the repo with one command",
-      "DEV / QA / UAT / PROD environments with build-once, promote-many images",
-      "Automated QA and security scans in the pipeline, alerts to Telegram",
-      "Pilot with one of my own apps (DojoBase or Tacha)",
+      "Host configured with Ansible roles: firewall, Docker, monitoring, runner and private network",
+      "Ephemeral self-hosted GitHub Actions runner under its own user",
+      "Custom command-line tool to open workspaces, diagnose the host and fix common problems",
+      "Daily backups and alerts; container ports blocked from the local network",
     ],
     links: [],
-    status: "planning",
+    status: "active",
+    sourcePrivate: true,
+  },
+  {
+    id: "multimedia-platform",
+    badge: "Academic · Operating Systems",
+    title: "Distributed Media Platform",
+    description:
+      "Platform that processes batches of media files across three physical computers in different homes, connected through a private network. A coordinator routes each file to a specialized worker and closes the batch only when every task has finished. Built by a team of three.",
+    stack: ["Python", "FastAPI", "Celery", "Redis", "PostgreSQL", "ffmpeg", "Tailscale", "Docker"],
+    highlights: [
+      "Fan-out / join across machines with Celery chords; a failed file never leaves a batch hanging",
+      "Dynamic balancer that lends a queue to another node when one saturates or goes down",
+      "Priority queues, per-node resource metrics and a single active balancer enforced by a Redis lock",
+      "Tested with 30 concurrent batches; failure modes documented, including the ones not solved",
+    ],
+    links: [],
+    status: "academic",
+    sourcePrivate: true,
+  },
+  {
+    id: "firefly-qa",
+    badge: "QA · Open Source",
+    title: "Firefly III Test Project",
+    description:
+      "Full QA cycle on Firefly III, an open-source personal finance app in PHP/Laravel that we did not write: test plan, automated cases, load tests and defect reports. Team of three; I covered authentication and profile.",
+    stack: ["PHPUnit", "JMeter", "k6", "SonarQube", "Postman", "Docker"],
+    highlights: [
+      "75 test cases as a team, 72 automated; 25 were mine",
+      "Found and traced two defects in my modules: a login lockout that returned 500 instead of 429, and a wrong 401",
+      "Load-tested login with 50 users: 396 ms average, 0% errors",
+      "Parallel test runs cut my suite from 106 s to 38 s",
+    ],
+    links: [
+      { label: "Fork", href: "https://github.com/MarcosZam13/firefly-iii" },
+    ],
+    status: "academic",
+  },
+  {
+    id: "vitrea",
+    badge: "Academic · Linux",
+    title: "Vítrea",
+    description:
+      "Arch Linux based distribution whose desktop shows the operating system from the inside: each module of the bar is one of our own commands reading /proc, /sys or systemd. Built by a team of three.",
+    stack: ["Arch Linux", "Btrfs", "systemd", "cgroups v2", "nftables", "Hyprland", "Bash"],
+    highlights: [
+      "I owned services, boot process and security, plus the installer and the final report",
+      "Idempotent install script: running it twice leaves the system unchanged",
+      "systemd service capped with cgroups: 20% CPU measured with the quota, about 91% without it",
+      "Default-deny firewall, key-only SSH and per-command sudo, checked with 25 positive and negative tests",
+    ],
+    links: [],
+    status: "academic",
+    sourcePrivate: true,
   },
   {
     id: "gymbase",
@@ -92,12 +145,12 @@ export const projects: Project[] = [
     badge: "Freelance · Delivered to Client",
     title: "CaneleApp",
     description:
-      "Route and order management web app built and delivered to a paying bakery client. First paid freelance project — live in production with 24/7 uptime.",
+      "Route and order management web app built and delivered to a paying bakery client. My first paid freelance project, now archived.",
     stack: ["Node.js", "PostgreSQL", "Supabase", "Google Maps API", "Netlify", "Render"],
     highlights: [
       "Full CRUD for delivery routes and customer orders",
       "Google Maps API integration for route visualization",
-      "Keep-alive Edge Function + cron job for 24/7 uptime on free tier",
+      "Keep-alive Edge Function + cron job to avoid cold starts on the free tier",
       "Designed, built, and sold to a real client",
     ],
     links: [
